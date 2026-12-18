@@ -5517,6 +5517,101 @@ uniform vec3 uSelfTint;`).replace("vec3 outgoingLight = reflectedLight.directDif
       wn(n)
     );
   }
+  // 住宅楼地面层商铺：8 间店铺门脸图集，2048x128，每格 256x128
+  // 每格 = 招牌带(上) + 发光橱窗内景(下，含门/货架/暖光)
+  function commShopTex() {
+    let [n, i] = fn(2048, 128),
+      SH = [
+        [St("\u30AB\u30D5\u30A7", "CAFE"), "#8d5524"],
+        [St("\u66F8\u5E97", "BOOKS"), "#1e5f8a"],
+        [St("\u85AC\u5C40", "PHARMACY"), "#2e7d4f"],
+        [St("\u30D1\u30F3\u5C4B", "BAKERY"), "#c0561e"],
+        [St("\u82B1\u5C4B", "FLOWER"), "#c2185b"],
+        [St("\u7F8E\u5BB9\u5BA4", "SALON"), "#6a1b9a"],
+        [St("\u30AF\u30EA\u30FC\u30CB\u30F3\u30B0", "CLEANING"), "#00838f"],
+        [St("\u98DF\u5802", "DINING"), "#b71c1c"],
+      ];
+    for (let k = 0; k < 8; k++) {
+      let x0 = k * 256,
+        [name, col] = SH[k];
+      // 招牌带
+      (i.fillStyle = col), i.fillRect(x0, 0, 256, 36);
+      (i.fillStyle = "rgba(255,255,255,0.24)"), i.fillRect(x0, 0, 256, 9);
+      (i.fillStyle = "rgba(0,0,0,0.18)"), i.fillRect(x0, 30, 256, 6);
+      Gt(i, name, x0 + 128, 19, 236, 23, "#ffffff", "center", "bold");
+      // 橱窗内景：暖光渐变 + 货架
+      (i.fillStyle = "#201a12"), i.fillRect(x0 + 4, 36, 248, 92);
+      let gd = i.createLinearGradient(0, 36, 0, 128);
+      (gd.addColorStop(0, "#6b5732"),
+        gd.addColorStop(0.45, "#443826"),
+        gd.addColorStop(1, "#211a10"),
+        (i.fillStyle = gd),
+        i.fillRect(x0 + 6, 38, 244, 88));
+      // 货架层板 + 货品
+      (i.fillStyle = "rgba(255,216,150,0.34)"),
+        i.fillRect(x0 + 8, 66, 232, 3),
+        i.fillRect(x0 + 8, 94, 232, 3);
+      for (let q = 0; q < 6; q++) {
+        (i.fillStyle = `rgba(255,${176 + (q % 3) * 22},${112 + (q % 4) * 16},0.6)`),
+          i.fillRect(x0 + 12 + q * 38, 56, 26, 9),
+          i.fillRect(x0 + 16 + q * 38, 84, 22, 9);
+      }
+      // 门（右侧，玻璃）
+      (i.fillStyle = "rgba(255,240,210,0.20)"), i.fillRect(x0 + 206, 36, 44, 90);
+      (i.strokeStyle = "rgba(255,255,255,0.35)"),
+        (i.lineWidth = 2),
+        i.strokeRect(x0 + 208, 38, 40, 86);
+      // 分隔柱 + 踢脚
+      (i.fillStyle = "#17110a"), i.fillRect(x0, 34, 4, 92), i.fillRect(x0 + 252, 34, 4, 92);
+      (i.fillStyle = "rgba(0,0,0,0.4)"), i.fillRect(x0, 122, 256, 6);
+    }
+    return wn(n);
+  }
+  // 社区中心会所招牌：横幅文字图集（日文名 + 英文副标 + 樱花徽记）
+  function hallTex() {
+    let [n, i] = fn(1024, 128);
+    // 深蓝底
+    i.fillStyle = "#1c3a5e";
+    i.fillRect(0, 0, 1024, 128);
+    // 上高光 / 下压暗
+    let gd = i.createLinearGradient(0, 0, 0, 128);
+    gd.addColorStop(0, "rgba(255,255,255,0.22)");
+    gd.addColorStop(0.35, "rgba(255,255,255,0.03)");
+    gd.addColorStop(1, "rgba(0,0,0,0.35)");
+    i.fillStyle = gd;
+    i.fillRect(0, 0, 1024, 128);
+    // 左侧樱花徽记
+    i.fillStyle = "#f5c9d8";
+    i.beginPath();
+    i.arc(58, 64, 34, 0, Math.PI * 2);
+    i.fill();
+    i.fillStyle = "#d8849f";
+    i.beginPath();
+    i.arc(58, 64, 26, 0, Math.PI * 2);
+    i.fill();
+    i.fillStyle = "#ffffff";
+    i.font = "bold 30px sans-serif";
+    i.textAlign = "center";
+    i.textBaseline = "middle";
+    i.fillText("桜", 58, 66);
+    // 主标题（日文优先，无日文字体时英文）
+    Gt(i, St("\u3055\u304F\u3089\u30B3\u30DF\u30E5\u30CB\u30C6\u30A3\u30BB\u30F3\u30BF\u30FC", "SAKURA COMMUNITY CENTER"), 470, 44, 640, 38, "#ffffff", "center", "bold");
+    // 英文副标
+    Gt(i, "COMMUNITY CENTER", 470, 90, 640, 20, "rgba(255,255,255,0.72)", "center", "bold");
+    // 右侧装饰线
+    i.strokeStyle = "rgba(255,255,255,0.32)";
+    i.lineWidth = 2;
+    i.beginPath();
+    i.moveTo(866, 30);
+    i.lineTo(996, 30);
+    i.moveTo(866, 98);
+    i.lineTo(996, 98);
+    i.stroke();
+    // 底边压线
+    i.fillStyle = "rgba(0,0,0,0.42)";
+    i.fillRect(0, 124, 1024, 4);
+    return wn(n);
+  }
   function Ou() {
     let [e, n] = fn(128, 128),
       i = n.createRadialGradient(
@@ -5604,6 +5699,8 @@ uniform vec3 uSelfTint;`).replace("vec3 outgoingLight = reflectedLight.directDif
         signsLit: n(a, 1),
         board: i(Nu()),
         mat: i(Fu()),
+        commShops: n(commShopTex(), 1.3),
+        hall: n(hallTex(), 1.3),
       }),
       (e.glowTex = Ou()),
       e
@@ -8213,10 +8310,13 @@ void main(){
         0,
         Wt.speed,
       ));
-    // 标志立杆：底座 + 锥形杆 + 顶盖
-    let g = (_, w, H = 2.6, th = 0.032) => {
+    // 标志立杆：底座 + 锥形杆 + 反光条 + 顶盖
+    // 反光条用浅银白色，雨夜路灯下反光可见，避免"牌子悬空"的错觉
+    let g = (_, w, H = 2.6, th = 0.04) => {
       (e.cyl("ext", 2896192, 0.078, 0.095, 0.1, _, r, w, 12),
         e.cyl("ext", 13160152, th, th + 0.007, H, _, r + 0.1, w, 12),
+        e.cyl("ext", 15395562, th + 0.006, th + 0.009, 0.16, _, r + 0.1 + H - 0.42, w, 12),
+        e.cyl("ext", 15395562, th + 0.006, th + 0.009, 0.16, _, r + 0.1 + H - 0.82, w, 12),
         e.cyl("ext", 2896192, th + 0.018, th + 0.018, 0.035, _, r + 0.1 + H, w, 12));
       return r + 0.1 + H;
     };
@@ -8261,6 +8361,8 @@ void main(){
     {
       let lx = 6.6,
         lz = 2.4;
+      // 立杆：支撑两块错位路名牌，杆顶高出上牌面，杆身带反光条提升雨夜可见性
+      g(lx, lz, 3.95);
       (e.box("ext", 2896192, 0.07, 0.05, 0.16, lx, 3.5, lz + 0.07),
         e.box("ext", 2896192, 0.16, 0.05, 0.07, lx + 0.07, 2.82, lz - 0.02),
         plate(lx, 3.62, lz + 0.11, 0, "rect", 0.86, 0.24, Wt.street),
@@ -9004,17 +9106,30 @@ void main(){
       for (let f = 0; f < fl; f++) {
         let y = 0.42 + f * 2.7;
         b.box("cmBase", accent, w + 0.12, 0.1, d + 0.12, x, y + 2.6, z);
-        // 南北立面：4 扇窗，随机点亮
+        // 南北立面：4 扇窗，随机点亮（地面层南立面让位给商铺）
         for (let sd of [-1, 1]) {
+          if (f === 0 && sd === 1) continue;
           let zz = z + sd * (d / 2 + 0.035);
           for (let k = 0; k < 4; k++) {
             let wx = x - w / 2 + 1.55 + (k * (w - 3.1)) / 3,
-              lit = rnd() > 0.62;
-            b.box(lit ? "cmGlow" : "cmBase", lit ? LT : DK, 1.0, 1.14, 0.06, wx, y + 0.62, zz);
+              lit = rnd() > 0.62,
+              ton = rnd();
+            b.box(lit ? "cmGlow" : "cmBase", lit ? (ton < 0.55 ? LT : ton < 0.85 ? 16766060 : 15654828) : DK, 1.0, 1.14, 0.06, wx, y + 0.62, zz);
             b.box("cmBase", CB, 1.1, 0.06, 0.07, wx, y + 1.8, zz);
             b.box("cmBase", CB, 1.1, 0.06, 0.07, wx, y + 0.58, zz);
             b.box("cmBase", CB, 0.05, 1.24, 0.07, wx, y + 0.62, zz);
-            if (lit) b.box("cmBase", CB, 0.04, 1.12, 0.08, wx, y + 0.66, zz + sd * 0.04);
+            if (lit) {
+              b.box("cmBase", CB, 0.04, 1.12, 0.08, wx, y + 0.66, zz + sd * 0.04);
+              // 窗帘：顶部半幅浅色，部分窗户
+              if (rnd() < 0.5)
+                b.box("cmBase", 16770790, 0.9, 0.4, 0.04, wx, y + 1.0, zz + sd * 0.02);
+              // 百叶横条：部分窗户
+              if (rnd() < 0.32)
+                b.box("cmBase", 13883546, 0.86, 0.05, 0.05, wx, y + 0.84, zz + sd * 0.02);
+            }
+            // 窗下空调外机：部分窗户随机加装，增加立面层次
+            if (rnd() < 0.28)
+              b.box("cmBase", 6975364, 0.44, 0.3, 0.24, wx, y + 0.4, zz + sd * 0.18);
           }
         }
         // 东西立面：3 扇窗，底层给入口让位
@@ -9023,9 +9138,12 @@ void main(){
           for (let k = 0; k < 3; k++) {
             if (f === 0 && k === 1) continue;
             let wz = z - d / 2 + 2.0 + (k * (d - 4)) / 2,
-              lit = rnd() > 0.7;
-            b.box(lit ? "cmGlow" : "cmBase", lit ? LT : DK, 0.06, 1.1, 1.05, xx, y + 0.66, wz);
+              lit = rnd() > 0.7,
+              ton = rnd();
+            b.box(lit ? "cmGlow" : "cmBase", lit ? (ton < 0.55 ? LT : ton < 0.85 ? 16766060 : 15654828) : DK, 0.06, 1.1, 1.05, xx, y + 0.66, wz);
             b.box("cmBase", CB, 0.07, 0.06, 1.12, xx, y + 1.8, wz);
+            if (lit && rnd() < 0.5)
+              b.box("cmBase", 16770790, 0.04, 0.38, 0.9, xx + sd * 0.02, y + 1.04, wz);
           }
         }
         // 阳台：隔层一条，栏杆通透，不挡窗
@@ -9036,8 +9154,26 @@ void main(){
           for (let k = 0; k <= 7; k++)
             b.box("cmBase", CB, 0.05, 0.82, 0.05, x - (w - 1.8) / 2 + (k * (w - 1.8)) / 7, y + 0.28, bz + 0.6);
           for (let sx of [-1, 1]) b.box("cmBase", accent, 0.12, 0.9, 1.3, x + sx * (w / 2 - 0.9), y + 0.16, bz);
+          // 阳台绿植盆栽：部分阳台，提升生活气息
+          if (rnd() < 0.6) {
+            let px = x - (w - 1.8) / 2 + 0.45 + rnd() * (w - 2.7);
+            b.box("cmBase", 6975364, 0.24, 0.2, 0.24, px, y + 0.32, bz + 0.45);
+            b.sph("cmLeaf", 16777215, 0.2 + rnd() * 0.08, px, y + 0.5, bz + 0.45, 1, 0.92, 1, 8, 6);
+          }
         }
       }
+      // 地面层商铺：南立面门脸（文字招牌 + 发光橱窗图集）
+      let sfIdx = (seed - 11) % 8,
+        sfW = Math.min(w - 2.2, 7.4),
+        sfH = 2.62,
+        sfY = 1.5,
+        sfZ = z + d / 2 + 0.09;
+      b.box("cmBase", CB, sfW + 0.32, sfH + 0.18, 0.1, x, sfY, z + d / 2 + 0.02);
+      b.quad("cmSign", 16777215, sfW, sfH, x, sfY, sfZ, 0, 0, 0, [sfIdx / 8, 0, (sfIdx + 1) / 8, 1]);
+      // 遮阳篷
+      b.box("cmBase", accent, sfW + 0.42, 0.09, 0.66, x, sfY + sfH / 2 + 0.12, z + d / 2 + 0.3);
+      // 门口台阶
+      b.box("cmBase", 6975364, sfW * 0.55, 0.07, 0.44, x, 0.045, z + d / 2 + 0.28);
       // 入口：朝向小区中轴
       let fx = x < 0 ? 1 : -1;
       b.box("cmBase", CB, 0.14, 2.25, 2.1, x + fx * (w / 2 + 0.05), 0, z);
@@ -9050,6 +9186,15 @@ void main(){
       b.box("cmBase", CB, 2.6, 0.08, 1.9, x + 2.2, h + 1.15, z - 1.1);
       b.cyl("cmBase", CB, 0.04, 0.04, 1.8, x - 2.6, h + 0.3, z + 1.6, 6);
       b.sph("cmGlow", RD, 0.12, x - 2.6, h + 2.1, z + 1.6, 1, 1, 1, 8, 6);
+      // 屋顶设备：空调外机 + 排风管，打破单调平顶
+      for (let k = 0; k < 3; k++) {
+        let ax = x - w / 2 + 1.3 + rnd() * (w - 2.6),
+          az = z - d / 2 + 1.0 + rnd() * (d - 2.0);
+        b.box("cmBase", 6975364, 0.92, 0.48, 0.68, ax, h + 0.28, az);
+        b.box("cmBase", CB, 0.94, 0.05, 0.7, ax, h + 0.54, az);
+        if (k === 0) b.cyl("cmBase", 6975364, 0.06, 0.06, 0.75, ax - 0.6, h + 0.72, az + 0.3, 6);
+      }
+      b.box("cmBase", CB, 1.3, 0.12, 0.55, x + 0.8, h + 0.06, z + d / 2 - 0.9);
     };
     // 五栋楼：两排对称 + 一栋端部，楼间留 8~14m 空隙
     tower(-17, -27, 12, 10, 7, 4741010, 9081763, 11);
@@ -9057,11 +9202,50 @@ void main(){
     tower(-17, -48, 12, 10, 9, 4033064, 9081763, 13);
     tower(17, -48, 12, 10, 7, 5006684, 3817552, 14);
     tower(0, -55, 14, 9, 6, 9081763, 4741010, 15);
-    // 社区中心：低层玻璃体，给中轴一个视觉终点
-    b.box("cmBase", 4741010, 10, 3.6, 8, 0, 0, -35);
-    b.box("cmGlow", 1196724, 9.4, 2.4, 0.1, 0, 0.65, -30.94);
-    b.box("cmBase", CB, 10.4, 0.24, 8.4, 0, 3.6, -35);
-    b.box("cmBase", 2898522, 2.2, 2.5, 0.12, 0, 0, -30.9);
+    // 社区中心：低层玻璃体，给中轴一个视觉终点（精细版）
+    let hallX = 0, hallZ = -35;
+    b.box("cmBase", 4741010, 10, 3.6, 8, hallX, 0, hallZ); // 主体
+    // 基座踢脚
+    b.box("cmBase", CB, 10.24, 0.22, 8.24, hallX, 0.11, hallZ);
+    // 正面玻璃幕墙：横向分格 + 竖向分格条 + 内景发光
+    let gz = hallZ + 8 / 2 + 0.06; // 正面外皮 z = -30.94
+    b.box("cmGlow", 1196724, 9.2, 2.5, 0.08, hallX, 1.45, gz);
+    for (let k = 0; k <= 6; k++)
+      b.box("cmBase", CB, 0.07, 2.6, 0.09, hallX - 4.6 + k * (9.2 / 6), 1.45, gz + 0.02);
+    b.box("cmBase", CB, 9.2, 0.09, 0.09, hallX, 2.72, gz + 0.02);
+    b.box("cmBase", CB, 9.2, 0.09, 0.09, hallX, 0.2, gz + 0.02);
+    // 入口门：居中玻璃双开门 + 门框（玻璃同幕墙色，顶部暖光欢迎灯带）
+    b.box("cmBase", CB, 3.4, 2.3, 0.12, hallX, 0, gz + 0.04);
+    b.box("cmGlow", 1196724, 3.0, 2.16, 0.06, hallX, 0.05, gz + 0.12);
+    b.box("cmBase", CB, 0.06, 2.2, 0.1, hallX, 0.05, gz + 0.15);
+    for (let sx of [-1.5, 1.5]) b.box("cmBase", CB, 0.1, 2.3, 0.14, hallX + sx, 0, gz + 0.06);
+    b.box("cmBase", CB, 3.3, 0.12, 0.14, hallX, 2.3, gz + 0.06);
+    b.box("cmGlow", 16772352, 2.7, 0.13, 0.07, hallX, 2.06, gz + 0.14); // 欢迎灯带
+    // 门头招牌（深蓝底 + 发光文字贴图，嵌在幕墙顶与女儿墙之间）
+    b.box("cmBase", 4741010, 6.4, 0.86, 0.1, hallX, 3.1, gz - 0.02);
+    b.box("cmBase", CB, 6.4, 0.05, 0.1, hallX, 2.72, gz - 0.01);
+    b.quad("cmHall", 16777215, 6.0, 0.72, hallX, 3.1, gz + 0.05, 0, 0, 0, [0, 0, 1, 1]);
+    // 门廊雨棚 + 立柱
+    b.box("cmBase", 2898522, 4.4, 0.12, 1.6, hallX, 2.42, hallZ + 8 / 2 + 0.8);
+    for (let sx of [-2.0, 2.0]) b.cyl("cmBase", CB, 0.07, 0.09, 2.42, hallX + sx, 0, hallZ + 8 / 2 + 1.4, 8);
+    // 门口台阶 + 无障碍坡道示意
+    b.box("cmBase", 6975364, 3.6, 0.07, 0.9, hallX, 0.035, hallZ + 8 / 2 + 0.55);
+    // 屋顶：女儿墙 + 压顶 + 设备
+    b.box("cmBase", CB, 10.4, 0.26, 8.4, hallX, 3.6, hallZ);
+    b.box("cmBase", 6975364, 2.0, 0.7, 1.4, hallX - 2.8, 3.9, hallZ - 1.6);
+    b.box("cmBase", CB, 2.14, 0.08, 1.54, hallX - 2.8, 4.26, hallZ - 1.6);
+    b.cyl("cmBase", 6975364, 0.05, 0.05, 0.9, hallX - 1.9, 4.2, hallZ - 1.2, 6);
+    // 屋顶旗杆 + 暖光小灯
+    b.cyl("cmBase", CB, 0.03, 0.03, 1.6, hallX + 2.8, 3.7, hallZ + 1.4, 6);
+    b.sph("cmGlow", 16772352, 0.09, hallX + 2.8, 4.5, hallZ + 1.4, 1, 1, 1, 8, 6);
+    // 两侧窄高窗（东/西立面各一列）
+    for (let sd of [-1, 1]) {
+      let wx = hallX + sd * (10 / 2 + 0.06);
+      for (let k = 0; k < 3; k++) {
+        b.box("cmGlow", 1196724, 0.08, 1.9, 1.3, wx, 1.5, hallZ - 2.2 + k * 2.2);
+        b.box("cmBase", CB, 0.09, 0.08, 1.42, wx, 2.48, hallZ - 2.2 + k * 2.2);
+      }
+    }
 
     // 树：沿道路节奏排列，单棵间距 ≥6m，不与灯/椅同轴
     let tree = (x, z, sc) => {
@@ -9166,6 +9350,8 @@ void main(){
     L("cmLeaf", i.leaf);
     L("cmFlat", i.extFlat, { cast: !1 });
     L("cmGlow", i.glowSoft, { cast: !1, receive: !1 });
+    L("cmSign", i.tex.commShops, { cast: !1, receive: !1 });
+    L("cmHall", i.tex.hall, { cast: !1, receive: !1 });
   }
 
   function rnDetail(s) {
@@ -11175,7 +11361,7 @@ void main(){
   se.target.set(0, 1.4, 0);
   se.enableDamping = !0;
   se.dampingFactor = 0.16; // 0.07 拖拽发飘、跟手感差
-  se.minDistance = 11;
+  se.minDistance = 4.5; // 允许拉近看便利店/路牌/售货机细节（原 11 过远）
   se.maxDistance = 150;
   se.maxPolarAngle = 1.53;
   se.rotateSpeed = 0.75;
@@ -11526,7 +11712,8 @@ void main(){
     { passive: !0 },
   );
   se.listenToKeyEvents(window);
-  var yr = 0,
+  var ju = 0,
+    yr = 0,
     ef = new ws(),
     Mc = 0,
     $o = 0,
